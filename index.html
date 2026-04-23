@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Експедиція Біосфера | Шляхом Вернадського</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #70b85e; 
+            --dark-green: #2d5a27;
+            --bg-light: #f1f8e9;
+            --accent-yellow: #fdd835;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(135deg, #2d5a27 0%, #70b85e 100%);
+            font-family: 'Quicksand', sans-serif;
+            padding: 10px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 4px solid var(--primary);
+            position: relative;
+        }
+
+        .game-header {
+            background: var(--dark-green);
+            padding: 20px;
+            text-align: center;
+            color: #fff;
+            border-bottom: 5px solid var(--accent-yellow);
+        }
+
+        .mascot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--primary);
+            border-radius: 100px;
+            padding: 5px 15px;
+            width: fit-content;
+            margin: 0 auto 10px;
+            box-shadow: 0 4px 0 #4e8c3d;
+        }
+
+        .game-title { font-size: 1.4rem; font-weight: 800; text-transform: uppercase; }
+
+        .progress-fun {
+            display: flex;
+            background: #dcedc8;
+            padding: 8px;
+            justify-content: space-around;
+            margin: 10px;
+            border-radius: 30px;
+        }
+
+        .step-badge {
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #fff;
+            font-weight: bold;
+            opacity: 0.6;
+        }
+
+        .step-badge.active { opacity: 1; background: var(--primary); color: white; }
+
+        .screen { display: none; padding: 15px; animation: zoomIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes zoomIn { from { opacity: 0; scale: 0.95; } to { opacity: 1; scale: 1; } }
+
+        .candy-btn {
+            background: linear-gradient(135deg, #70b85e, #4caf50);
+            border: none;
+            color: white;
+            font-weight: 800;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #388e3c;
+            margin-top: 10px;
+            transition: all 0.1s;
+        }
+
+        .candy-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #388e3c; }
+
+        .missions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .mission-card {
+            background: #f1f8e9;
+            border-radius: 25px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #c5e1a5;
+            box-shadow: 0 4px 0 #9ccc65;
+        }
+
+        .mission-card.completed { background: #fff9c4; border-color: #fdd835; box-shadow: 0 4px 0 #fbc02d; }
+
+        .code-display {
+            background: #1b3022;
+            border-radius: 20px;
+            padding: 10px;
+            text-align: center;
+            font-size: 1.8rem;
+            letter-spacing: 8px;
+            color: #a5d6a7;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 20px;
+            border: 2px solid var(--primary);
+            text-align: center;
+            font-size: 1.1rem;
+            margin: 10px 0;
+            outline: none;
+        }
+
+        .certificate {
+            background: #fff;
+            border: 6px double var(--primary);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <div class="game-header">
+        <div class="mascot">
+            <i class="fas fa-leaf"></i>
+            <span>Біо-Дослідник</span>
+        </div>
+        <div class="game-title">МІСІЯ: БІОСФЕРА</div>
+    </div>
+
+    <div class="progress-fun">
+        <div class="step-badge active">СТАРТ</div>
+        <div class="step-badge">ПОШУК</div>
+        <div class="step-badge">КОД</div>
+        <div class="step-badge">ФІНІШ</div>
+    </div>
+
+    <div id="screen1" class="screen active">
+        <p style="text-align:center; margin-bottom:10px; font-weight:600;">Допоможи Вернадському знайти кодове слово життя!</p>
+        <div style="text-align:center; font-size:3rem; margin:10px;">🧪</div>
+        <input type="text" id="playerName" placeholder="Твоє ім'я..." maxlength="15">
+        <button class="candy-btn" id="startBtn">У ЕКСПЕДИЦІЮ!</button>
+    </div>
+
+    <div id="screen2" class="screen">
+        <div style="display:flex; justify-content: space-between; font-weight:bold; margin-bottom:10px;">
+            <span>🌿 Знайдено: <span id="score">0</span>%</span>
+            <span id="timer" style="color:#2d5a27;">05:00</span>
+        </div>
+        <div class="code-display" id="codeView">____</div>
+        <div class="missions-grid" id="missionsGrid"></div>
+        <button id="toDecoder" class="candy-btn" style="display:none; background: var(--accent-yellow); color:#333; box-shadow: 0 5px 0 #fbc02d;">🔓 РОЗКОДУВАТИ</button>
+    </div>
+
+    <div id="screen3" class="screen">
+        <div class="certificate">
+            <h3>ПАРОЛЬ ЖИТТЯ</h3>
+            <p style="font-size:0.8rem; margin:10px 0;">Введіть зібране слово (4 літери):</p>
+            <input type="text" id="finalWordInput" placeholder="????" style="font-size:1.5rem; letter-spacing:5px;">
+            <button class="candy-btn" id="checkFinalBtn">ПЕРЕВІРИТИ</button>
+        </div>
+    </div>
+
+    <div id="screen4" class="screen">
+        <div class="certificate" id="certBox">
+            <i class="fas fa-award" style="font-size: 3.5rem; color:#fdd835;"></i>
+            <h2 style="margin:10px 0; color: var(--dark-green);">ЕКО-ГЕРОЙ</h2>
+            <p>Вітаємо!</p>
+            <p style="font-size: 1.4rem; color: #2d5a27; font-weight: 800;" id="outName"></p>
+            <p>ви успішно дослідили межі Біосфери!</p>
+            <div style="margin-top:15px; font-size:0.7rem; color:#666;" id="certDate"></div>
+        </div>
+        <button class="candy-btn" id="saveCert">📸 ЗБЕРЕГТИ ДИПЛОМ</button>
+    </div>
+</div>
+
+<div id="missionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(27,48,34,0.9); z-index:100; padding:20px; align-items:center; justify-content:center;">
+    <div style="background:white; padding:20px; border-radius:30px; max-width:400px; width:100%;">
+        <h3 id="mTitle" style="color:var(--dark-green); text-align:center;"></h3>
+        <p id="mQuest" style="margin:15px 0; font-weight:600; text-align:center;"></p>
+        <div id="mOptions"></div>
+    </div>
+</div>
+
+<script>
+    const missions = [
+        { t: "Засновник", i: "👨‍🔬", q: "Який видатний українець є засновником вчення про біосферу?", o: ["Грушевський", "Вернадський"], c: 1, l: "Б" },
+        { t: "Межі", i: "📏", q: "Нижня межа біосфери в літосфері сягає приблизно...", o: ["4 км", "10 км"], c: 0, l: "І" },
+        { t: "Плівки", i: "🌍", q: "Як називається місце найщільнішої концентрації організмів?", o: ["Плівки життя", "Кора земна"], c: 0, l: "О" },
+        { t: "Флора", i: "🌸", q: "Сукупність усіх видів рослин на певній території — це...", o: ["Фауна", "Флора"], c: 1, l: "С" }
+    ];
+
+    let state = { name: "", score: 0, completed: [false, false, false, false], letters: ["_", "_", "_", "_"], timeLeft: 300 };
+
+    document.getElementById('startBtn').onclick = () => {
+        state.name = document.getElementById('playerName').value || "Дослідник";
+        document.getElementById('screen1').classList.remove('active');
+        document.getElementById('screen2').classList.add('active');
+        renderMissions();
+        startTimer();
+    };
+
+    function startTimer() {
+        const t = setInterval(() => {
+            if(state.timeLeft > 0) {
+                state.timeLeft--;
+                let m = Math.floor(state.timeLeft / 60);
+                let s = state.timeLeft % 60;
+                document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+            } else { clearInterval(t); }
+        }, 1000);
+    }
+
+    function renderMissions() {
+        const grid = document.getElementById('missionsGrid');
+        grid.innerHTML = '';
+        missions.forEach((m, idx) => {
+            const card = document.createElement('div');
+            card.className = `mission-card ${state.completed[idx] ? 'completed' : ''}`;
+            card.innerHTML = `<div style="font-size:2rem">${m.i}</div><div style="font-size:0.8rem; font-weight:800">${m.t}</div>`;
+            card.onclick = () => !state.completed[idx] && openMission(idx);
+            grid.appendChild(card);
+        });
+        document.getElementById('codeView').innerText = state.letters.join('');
+        if(state.completed.every(v => v)) document.getElementById('toDecoder').style.display = 'block';
+    }
+
+    function openMission(idx) {
+        const m = missions[idx];
+        document.getElementById('mTitle').innerText = m.t;
+        document.getElementById('mQuest').innerText = m.q;
+        const opts = document.getElementById('mOptions');
+        opts.innerHTML = '';
+        m.o.forEach((o, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'candy-btn';
+            btn.innerText = o;
+            btn.onclick = () => {
+                if(i === m.c) {
+                    state.completed[idx] = true;
+                    state.letters[idx] = m.l;
+                    state.score += 25;
+                    document.getElementById('score').innerText = state.score;
+                    document.getElementById('missionModal').style.display = 'none';
+                    renderMissions();
+                    canvasConfetti({ particleCount: 30, colors: ['#70b85e', '#fdd835'] });
+                } else {
+                    btn.style.background = '#e57373';
+                    setTimeout(() => btn.style.background = '', 500);
+                }
+            };
+            opts.appendChild(btn);
+        });
+        document.getElementById('missionModal').style.display = 'flex';
+    }
+
+    document.getElementById('toDecoder').onclick = () => {
+        document.getElementById('screen2').classList.remove('active');
+        document.getElementById('screen3').classList.add('active');
+    };
+
+    document.getElementById('checkFinalBtn').onclick = () => {
+        const val = document.getElementById('finalWordInput').value.toUpperCase();
+        if(val === "БІОС") {
+            document.getElementById('outName').innerText = state.name.toUpperCase();
+            document.getElementById('certDate').innerText = "Дата: " + new Date().toLocaleDateString('uk-UA');
+            document.getElementById('screen3').classList.remove('active');
+            document.getElementById('screen4').classList.add('active');
+            canvasConfetti({ particleCount: 150, spread: 70 });
+        } else {
+            alert("Спробуй ще! Слово, яке ти зібрав: БІОС");
+        }
+    };
+
+    document.getElementById('saveCert').onclick = () => {
+        html2canvas(document.getElementById('certBox')).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Sertyfikat_Bios.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    };
+</script>
+</body>
+</html>
